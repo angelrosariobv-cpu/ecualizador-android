@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ecualizador</string>
+    <string name="notif_channel_name">Ecualizador activo</string>
+    <string name="notif_title">Ecualizador activo</string>
+    <string name="notif_text">Ajustes aplicados en segundo plano</string>
+</resources>
