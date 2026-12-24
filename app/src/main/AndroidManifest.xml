@@ -11,20 +11,122 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:icon="@mipmap/ic_launcher_neon"
+        android:roundIcon="@mipmap/ic_launcher_neon"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Ecualizador">
 
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="false" />
+
+        <!-- Un activity-alias por paleta. Solo uno está habilitado a la vez;
+             DynamicIcon los alterna con DONT_KILL_APP. Mismo orden que PALETTES. -->
+        <activity-alias
+            android:name=".LauncherNeon"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_neon"
+            android:roundIcon="@mipmap/ic_launcher_neon"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherAcido"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_acido"
+            android:roundIcon="@mipmap/ic_launcher_acido"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherElectrico"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_electrico"
+            android:roundIcon="@mipmap/ic_launcher_electrico"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFuego"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_fuego"
+            android:roundIcon="@mipmap/ic_launcher_fuego"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherUltravioleta"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_ultravioleta"
+            android:roundIcon="@mipmap/ic_launcher_ultravioleta"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherTurquesa"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_turquesa"
+            android:roundIcon="@mipmap/ic_launcher_turquesa"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherLaser"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_laser"
+            android:roundIcon="@mipmap/ic_launcher_laser"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherDorado"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_dorado"
+            android:roundIcon="@mipmap/ic_launcher_dorado"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <service
             android:name=".service.EqualizerService"

@@ -1,40 +1,27 @@
 package com.ecualizador.global.ui.theme
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFF5EEAD4),
-    onPrimary = Color(0xFF042F2E),
-    primaryContainer = Color(0xFF123C3A),
-    onPrimaryContainer = Color(0xFFCCFBF1),
-    secondary = Color(0xFF94A3B8),
-    onSecondary = Color(0xFF0B1220),
-    background = Color(0xFF090B0F),
-    onBackground = Color(0xFFE8ECF4),
-    surface = Color(0xFF131821),
-    onSurface = Color(0xFFE8ECF4),
-    surfaceVariant = Color(0xFF1B2330),
-    onSurfaceVariant = Color(0xFF93A0B4),
-    surfaceContainerLowest = Color(0xFF090B0F),
-    surfaceContainerLow = Color(0xFF0F141C),
-    surfaceContainer = Color(0xFF131821),
-    surfaceContainerHigh = Color(0xFF18202C),
-    surfaceContainerHighest = Color(0xFF1E2735),
-    outline = Color(0xFF2C3647),
-    outlineVariant = Color(0xFF1E2735),
-    error = Color(0xFFFB7185),
-    onError = Color(0xFF3B0610)
-)
+private val AppBackground = Color(0xFF090B0F)
+private val AppOnBackground = Color(0xFFE8ECF4)
+private val AppOnSurfaceVariant = Color(0xFF9AA4B6)
+private val AppError = Color(0xFFFB7185)
 
 private val AppTypography = Typography().copy(
     headlineSmall = TextStyle(
@@ -91,9 +78,47 @@ private val AppShapes = Shapes(
 )
 
 @Composable
-fun EqualizerTheme(content: @Composable () -> Unit) {
+fun EqualizerTheme(
+    palette: EqPalette = paletteAt(0),
+    content: @Composable () -> Unit
+) {
+    val colorSpec = tween<Color>(durationMillis = 650, easing = FastOutSlowInEasing)
+    val primary by animateColorAsState(palette.primary, colorSpec, label = "primary")
+    val secondary by animateColorAsState(palette.secondary, colorSpec, label = "secondary")
+    val accent by animateColorAsState(palette.accent, colorSpec, label = "accent")
+
+    val colorScheme = remember(primary, secondary, accent) {
+        val surface = lerp(Color(0xFF121419), accent, 0.4f)
+        val surfaceVariant = lerp(Color(0xFF1A1D26), accent, 0.4f)
+        darkColorScheme(
+            primary = primary,
+            onPrimary = Color(0xFF0B0B12),
+            primaryContainer = lerp(Color(0xFF1B1C26), primary, 0.28f),
+            onPrimaryContainer = Color(0xFFF8FAFC),
+            secondary = secondary,
+            onSecondary = Color(0xFF0B0B12),
+            secondaryContainer = lerp(Color(0xFF1B1C26), secondary, 0.24f),
+            onSecondaryContainer = Color(0xFFF8FAFC),
+            background = AppBackground,
+            onBackground = AppOnBackground,
+            surface = surface,
+            onSurface = AppOnBackground,
+            surfaceVariant = surfaceVariant,
+            onSurfaceVariant = AppOnSurfaceVariant,
+            surfaceContainerLowest = AppBackground,
+            surfaceContainerLow = lerp(surface, Color(0xFF0C0E13), 0.5f),
+            surfaceContainer = surface,
+            surfaceContainerHigh = surfaceVariant,
+            surfaceContainerHighest = lerp(surfaceVariant, primary, 0.08f),
+            outline = lerp(Color(0xFF2B3040), primary, 0.28f),
+            outlineVariant = lerp(Color(0xFF202430), primary, 0.2f),
+            error = AppError,
+            onError = Color(0xFF3B0610)
+        )
+    }
+
     MaterialTheme(
-        colorScheme = DarkColors,
+        colorScheme = colorScheme,
         typography = AppTypography,
         shapes = AppShapes,
         content = content

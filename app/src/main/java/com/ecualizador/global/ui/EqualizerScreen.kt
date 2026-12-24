@@ -11,6 +11,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,6 +75,7 @@ import kotlin.math.roundToInt
 
 @Composable
 fun EqualizerScreen(viewModel: EqualizerViewModel = viewModel()) {
+    val scheme = MaterialTheme.colorScheme
     val state by viewModel.state.collectAsState()
     val locked by viewModel.locked.collectAsState()
     val engineError by viewModel.engineError.collectAsState()
@@ -91,21 +94,51 @@ fun EqualizerScreen(viewModel: EqualizerViewModel = viewModel()) {
         }
     }
 
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
-        LazyColumn(
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(scheme.background)
+    ) {
+        // Fondo sutil con el acento de la paleta activa.
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            contentPadding = PaddingValues(top = 20.dp, bottom = 32.dp)
-        ) {
+                .background(
+                    Brush.verticalGradient(
+                        0f to scheme.primary.copy(alpha = 0.16f),
+                        0.32f to scheme.secondary.copy(alpha = 0.07f),
+                        0.7f to Color.Transparent,
+                        1f to Color.Transparent
+                    )
+                )
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(scheme.secondary.copy(alpha = 0.10f), Color.Transparent),
+                        radius = 900f,
+                        center = androidx.compose.ui.geometry.Offset(900f, 120f)
+                    )
+                )
+        )
+        Scaffold(containerColor = Color.Transparent) { padding ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = PaddingValues(top = 20.dp, bottom = 32.dp)
+            ) {
             item {
                 HeaderCard(
                     enabled = state.enabled,
                     locked = locked,
                     onToggle = viewModel::setEnabled,
                     onToggleLock = { viewModel.setLocked(!locked) },
+                    onPalette = viewModel::randomizePalette,
                     onReset = viewModel::reset
                 )
             }
@@ -165,6 +198,7 @@ fun EqualizerScreen(viewModel: EqualizerViewModel = viewModel()) {
                     }
                 }
             }
+            }
         }
     }
 }
@@ -175,6 +209,7 @@ private fun HeaderCard(
     locked: Boolean,
     onToggle: (Boolean) -> Unit,
     onToggleLock: () -> Unit,
+    onPalette: () -> Unit,
     onReset: () -> Unit
 ) {
     SectionCard {
@@ -206,6 +241,28 @@ private fun HeaderCard(
                     )
                 }
             }
+            IconButton(
+                onClick = onPalette,
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                        shape = CircleShape
+                    ),
+                colors = IconButtonDefaults.iconButtonColors(
+                    contentColor = MaterialTheme.colorScheme.primary
+                )
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_palette),
+                    contentDescription = "Cambiar paleta de colores",
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Spacer(Modifier.width(6.dp))
             Switch(
                 checked = enabled,
                 onCheckedChange = onToggle,
@@ -408,7 +465,7 @@ private fun BandRow(
 private fun eqSliderColors() = SliderDefaults.colors(
     thumbColor = MaterialTheme.colorScheme.primary,
     activeTrackColor = MaterialTheme.colorScheme.primary,
-    inactiveTrackColor = MaterialTheme.colorScheme.outline,
+    inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
     disabledThumbColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
     disabledActiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
     disabledInactiveTrackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)

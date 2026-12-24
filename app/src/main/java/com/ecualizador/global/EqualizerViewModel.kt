@@ -9,10 +9,13 @@ import com.ecualizador.global.data.EqState
 import com.ecualizador.global.data.MAX_BOOST_DB
 import com.ecualizador.global.data.MAX_DB
 import com.ecualizador.global.data.MIN_DB
+import com.ecualizador.global.icon.DynamicIcon
 import com.ecualizador.global.service.EqualizerService
+import com.ecualizador.global.ui.theme.PALETTE_COUNT
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.random.Random
 
 class EqualizerViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -26,6 +29,9 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val _locked = MutableStateFlow(prefs.loadLocked())
     val locked: StateFlow<Boolean> = _locked.asStateFlow()
+
+    private val _paletteIndex = MutableStateFlow(prefs.loadPaletteIndex().coerceIn(0, PALETTE_COUNT - 1))
+    val paletteIndex: StateFlow<Int> = _paletteIndex.asStateFlow()
 
     init {
         if (_state.value.enabled) commit(_state.value)
@@ -42,6 +48,20 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
         current.copy(
             bands = current.bands.toMutableList().also { it[index] = value.coerceIn(MIN_DB, MAX_DB) }
         )
+    }
+
+    /** Elige una paleta distinta a la actual (al abrir la app o pulsar el botón de paleta). */
+    fun randomizePalette() {
+        val current = _paletteIndex.value
+        val next = (current + 1 + Random.nextInt(PALETTE_COUNT - 1)) % PALETTE_COUNT
+        _paletteIndex.value = next
+        prefs.savePaletteIndex(next)
+        DynamicIcon.apply(getApplication(), next)
+    }
+
+    /** Sincroniza el activity-alias activo con la paleta actual, sin cerrar la app. */
+    fun syncIcon() {
+        DynamicIcon.apply(getApplication(), _paletteIndex.value)
     }
 
     fun setBoost(db: Int) = update { it.copy(boostDb = db.coerceIn(0, MAX_BOOST_DB)) }

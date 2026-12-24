@@ -32,9 +32,23 @@ class EqPrefs(context: Context) {
         prefs.edit().putBoolean(KEY_LOCKED, locked).apply()
     }
 
+    fun loadPaletteIndex(): Int = prefs.getInt(KEY_PALETTE, 0)
+
+    fun savePaletteIndex(index: Int) {
+        prefs.edit().putInt(KEY_PALETTE, index).apply()
+    }
+
+    fun loadActiveIcon(): Int = prefs.getInt(KEY_ACTIVE_ICON, 0)
+
+    fun saveActiveIcon(index: Int) {
+        prefs.edit().putInt(KEY_ACTIVE_ICON, index).apply()
+    }
+
     private companion object {
         const val KEY_ENABLED = "enabled"
         const val KEY_BOOST = "boost_db"
         const val KEY_LOCKED = "sliders_locked"
+        const val KEY_PALETTE = "palette_index"
+        const val KEY_ACTIVE_ICON = "active_icon_index"
     }
 }
