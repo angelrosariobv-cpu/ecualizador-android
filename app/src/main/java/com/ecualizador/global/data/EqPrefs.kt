@@ -26,8 +26,15 @@ class EqPrefs(context: Context) {
         }.apply()
     }
 
+    fun loadLocked(): Boolean = prefs.getBoolean(KEY_LOCKED, false)
+
+    fun saveLocked(locked: Boolean) {
+        prefs.edit().putBoolean(KEY_LOCKED, locked).apply()
+    }
+
     private companion object {
         const val KEY_ENABLED = "enabled"
         const val KEY_BOOST = "boost_db"
+        const val KEY_LOCKED = "sliders_locked"
     }
 }

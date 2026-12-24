@@ -60,7 +60,7 @@ class EqualizerService : Service() {
             buildNotification(),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
         )
-        if (intent == null) {
+        if (!EqualizerEngine.hasState()) {
             EqualizerEngine.apply(EqPrefs(this).load())
         } else {
             EqualizerEngine.sync()

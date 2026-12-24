@@ -33,6 +33,8 @@ object EqualizerEngine {
     private var equalizer: Equalizer? = null
     private var loudness: LoudnessEnhancer? = null
 
+    fun hasState(): Boolean = desired != null
+
     fun apply(state: EqState): Boolean {
         desired = state
         return sync()

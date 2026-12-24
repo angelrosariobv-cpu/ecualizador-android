@@ -24,11 +24,19 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
     private val _engineError = MutableStateFlow(false)
     val engineError: StateFlow<Boolean> = _engineError.asStateFlow()
 
+    private val _locked = MutableStateFlow(prefs.loadLocked())
+    val locked: StateFlow<Boolean> = _locked.asStateFlow()
+
     init {
         if (_state.value.enabled) commit(_state.value)
     }
 
     fun setEnabled(enabled: Boolean) = update { it.copy(enabled = enabled) }
+
+    fun setLocked(locked: Boolean) {
+        _locked.value = locked
+        prefs.saveLocked(locked)
+    }
 
     fun setBand(index: Int, value: Int) = update { current ->
         current.copy(
