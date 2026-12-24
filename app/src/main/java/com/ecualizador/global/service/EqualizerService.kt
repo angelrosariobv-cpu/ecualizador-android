@@ -6,7 +6,11 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -19,6 +23,22 @@ import com.ecualizador.global.data.EqPrefs
 
 class EqualizerService : Service() {
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private lateinit var audioManager: AudioManager
+
+    private val playbackCallback = object : AudioManager.AudioPlaybackCallback() {
+        override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>?) {
+            EqualizerEngine.sync()
+        }
+    }
+
+    private val watchdog = object : Runnable {
+        override fun run() {
+            EqualizerEngine.sync()
+            mainHandler.postDelayed(this, WATCHDOG_INTERVAL_MS)
+        }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -28,6 +48,9 @@ class EqualizerService : Service() {
                 .setName(getString(R.string.notif_channel_name))
                 .build()
         )
+        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        audioManager.registerAudioPlaybackCallback(playbackCallback, mainHandler)
+        mainHandler.postDelayed(watchdog, WATCHDOG_INTERVAL_MS)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -39,8 +62,16 @@ class EqualizerService : Service() {
         )
         if (intent == null) {
             EqualizerEngine.apply(EqPrefs(this).load())
+        } else {
+            EqualizerEngine.sync()
         }
         return START_STICKY
+    }
+
+    override fun onDestroy() {
+        audioManager.unregisterAudioPlaybackCallback(playbackCallback)
+        mainHandler.removeCallbacks(watchdog)
+        super.onDestroy()
     }
 
     private fun buildNotification(): Notification {
@@ -65,6 +96,7 @@ class EqualizerService : Service() {
     companion object {
         private const val CHANNEL_ID = "equalizer_channel"
         private const val NOTIFICATION_ID = 1
+        private const val WATCHDOG_INTERVAL_MS = 5_000L
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, Intent(context, EqualizerService::class.java))
