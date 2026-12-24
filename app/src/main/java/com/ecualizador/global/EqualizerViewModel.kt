@@ -50,18 +50,25 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
         )
     }
 
-    /** Elige una paleta distinta a la actual (al abrir la app o pulsar el botón de paleta). */
+    /**
+     * Elige una paleta distinta a la actual (al abrir la app o pulsar el botón de paleta).
+     * Solo cambia los colores de la interfaz; nunca toca el activity-alias en primer plano.
+     */
     fun randomizePalette() {
         val current = _paletteIndex.value
         val next = (current + 1 + Random.nextInt(PALETTE_COUNT - 1)) % PALETTE_COUNT
         _paletteIndex.value = next
         prefs.savePaletteIndex(next)
-        DynamicIcon.apply(getApplication(), next)
     }
 
-    /** Sincroniza el activity-alias activo con la paleta actual, sin cerrar la app. */
+    /**
+     * Sincroniza el activity-alias con la paleta actual. Se llama únicamente desde onStop,
+     * y solo actúa si el ícono activo es distinto del que corresponde a la paleta actual.
+     */
     fun syncIcon() {
-        DynamicIcon.apply(getApplication(), _paletteIndex.value)
+        val palette = _paletteIndex.value
+        if (palette == prefs.loadActiveIcon()) return
+        DynamicIcon.apply(getApplication(), palette)
     }
 
     fun setBoost(db: Int) = update { it.copy(boostDb = db.coerceIn(0, MAX_BOOST_DB)) }

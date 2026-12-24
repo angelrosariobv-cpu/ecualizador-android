@@ -7,7 +7,8 @@ import com.ecualizador.global.data.EqPrefs
 
 /**
  * Cambia el ícono de la app habilitando el activity-alias de la paleta activa.
- * Se usa DONT_KILL_APP para no cerrar la app mientras el usuario la usa.
+ * Solo debe invocarse en segundo plano (onStop): se usa DONT_KILL_APP y siempre
+ * se habilita primero el alias nuevo antes de deshabilitar el anterior.
  */
 object DynamicIcon {
 
@@ -29,28 +30,25 @@ object DynamicIcon {
         val pm = context.packageManager
         val pkg = context.packageName
 
-        val targetEnabled = isEnabled(pm, ComponentName(pkg, "$pkg.${ALIASES[idx]}"))
-        val othersDisabled = ALIASES.indices
-            .filter { it != idx }
-            .all { i ->
-                pm.getComponentEnabledSetting(ComponentName(pkg, "$pkg.${ALIASES[i]}")) ==
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            }
-
-        if (targetEnabled && othersDisabled) {
+        if (isAliasEnabled(pm, pkg, idx) && ALIASES.indices
+                .filter { it != idx }
+                .all { i -> pm.getComponentEnabledSetting(component(pkg, i)) ==
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED }
+        ) {
             prefs.saveActiveIcon(idx)
             return
         }
 
-        // Activar primero el nuevo alias y después desactivar los demás.
+        // 1) Habilitar primero el alias nuevo.
         pm.setComponentEnabledSetting(
-            ComponentName(pkg, "$pkg.${ALIASES[idx]}"),
+            component(pkg, idx),
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
             PackageManager.DONT_KILL_APP
         )
+        // 2) Solo después deshabilitar los demás.
         ALIASES.indices.filter { it != idx }.forEach { i ->
             pm.setComponentEnabledSetting(
-                ComponentName(pkg, "$pkg.${ALIASES[i]}"),
+                component(pkg, i),
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 PackageManager.DONT_KILL_APP
             )
@@ -58,7 +56,16 @@ object DynamicIcon {
         prefs.saveActiveIcon(idx)
     }
 
-    private fun isEnabled(pm: PackageManager, component: ComponentName): Boolean =
-        pm.getComponentEnabledSetting(component) ==
-            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    private fun component(pkg: String, index: Int) =
+        ComponentName(pkg, "$pkg.${ALIASES[index]}")
+
+    /**
+     * El alias 0 está declarado android:enabled="true" en el manifiesto, por lo que
+     * PackageManager devuelve COMPONENT_ENABLED_STATE_DEFAULT hasta que se toca por primera vez.
+     */
+    private fun isAliasEnabled(pm: PackageManager, pkg: String, index: Int): Boolean {
+        val state = pm.getComponentEnabledSetting(component(pkg, index))
+        return state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
+            (index == 0 && state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+    }
 }
