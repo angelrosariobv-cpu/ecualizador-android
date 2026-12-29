@@ -101,13 +101,13 @@ class EqualizerPCApp(ctk.CTk):
         super().__init__()
 
         self._start_minimized = start_minimized
-        self.state = core.load_state()
-        self.state.palette_index = core.random_palette_index(self.state.palette_index)
-        self.state = self.state.normalized()
-        self.palette = core.palette_at(self.state.palette_index)
+        self.eq_state = core.load_state()
+        self.eq_state.palette_index = core.random_palette_index(self.eq_state.palette_index)
+        self.eq_state = self.eq_state.normalized()
+        self.palette = core.palette_at(self.eq_state.palette_index)
 
         try:
-            self.state.autostart = is_autostart_enabled()
+            self.eq_state.autostart = is_autostart_enabled()
         except Exception:
             pass
 
@@ -265,7 +265,7 @@ class EqualizerPCApp(ctk.CTk):
         self.palette_btn.pack(side="left", padx=(0, 8))
         self._icon_buttons.append(self.palette_btn)
 
-        self.enabled_var = tk.BooleanVar(value=self.state.enabled)
+        self.enabled_var = tk.BooleanVar(value=self.eq_state.enabled)
         self.enabled_switch = self._switch(top, self.enabled_var, self._on_enabled_toggle)
         self.enabled_switch.pack(side="left")
 
@@ -308,7 +308,7 @@ class EqualizerPCApp(ctk.CTk):
             command=self._on_boost_change,
         )
         self.boost_slider.pack(fill="x", pady=(10, 4))
-        self.boost_slider.set(self.state.boost_db)
+        self.boost_slider.set(self.eq_state.boost_db)
         self._muted(
             card,
             "Aumenta la ganancia global (Preamp en Equalizer APO). Valores altos pueden causar distorsión.",
@@ -349,7 +349,7 @@ class EqualizerPCApp(ctk.CTk):
                 command=lambda value, i=index: self._on_band_change(i, value),
             )
             slider.pack(side="left", fill="x", expand=True, padx=(4, 4))
-            slider.set(self.state.bands[index])
+            slider.set(self.eq_state.bands[index])
             self._band_sliders.append(slider)
 
             value_label = ctk.CTkLabel(row, text="", font=app_font(12), width=64, anchor="e")
@@ -393,7 +393,7 @@ class EqualizerPCApp(ctk.CTk):
 
         path_row = ctk.CTkFrame(card, fg_color="transparent")
         path_row.pack(fill="x", pady=(4, 0))
-        self.apo_var = tk.StringVar(value=str(core.resolve_apo_dir(self.state)))
+        self.apo_var = tk.StringVar(value=str(core.resolve_apo_dir(self.eq_state)))
         self.apo_entry = ctk.CTkEntry(
             path_row, textvariable=self.apo_var, height=34, font=app_font(12)
         )
@@ -453,7 +453,7 @@ class EqualizerPCApp(ctk.CTk):
         tray_row = ctk.CTkFrame(card, fg_color="transparent")
         tray_row.pack(fill="x", pady=(8, 0))
         self._title(tray_row, "Minimizar a la bandeja al cerrar", size=13).pack(side="left")
-        self.tray_var = tk.BooleanVar(value=self.state.minimize_to_tray)
+        self.tray_var = tk.BooleanVar(value=self.eq_state.minimize_to_tray)
         self._switch(tray_row, self.tray_var, self._on_tray_toggle).pack(side="right")
         self._muted(
             card,
@@ -465,7 +465,7 @@ class EqualizerPCApp(ctk.CTk):
         auto_row = ctk.CTkFrame(card, fg_color="transparent")
         auto_row.pack(fill="x", pady=(10, 0))
         self._title(auto_row, "Iniciar con Windows", size=13).pack(side="left")
-        self.autostart_var = tk.BooleanVar(value=self.state.autostart)
+        self.autostart_var = tk.BooleanVar(value=self.eq_state.autostart)
         self._switch(auto_row, self.autostart_var, self._on_autostart_toggle).pack(side="right")
         self._muted(
             card,
@@ -511,7 +511,7 @@ class EqualizerPCApp(ctk.CTk):
             border_color=primary,
             image=make_palette_icon(p),
         )
-        locked = self.state.locked
+        locked = self.eq_state.locked
         lock_color = primary if locked else MUTED
         self.lock_btn.configure(
             fg_color=surface_variant if locked else "transparent",
@@ -579,23 +579,23 @@ class EqualizerPCApp(ctk.CTk):
     def _refresh_values(self) -> None:
         p = self.palette
         primary = p["primary"]
-        locked = self.state.locked
+        locked = self.eq_state.locked
 
-        self.status_dot.configure(text_color=primary if self.state.enabled else MUTED)
+        self.status_dot.configure(text_color=primary if self.eq_state.enabled else MUTED)
         self.status_label.configure(
-            text="Activo" if self.state.enabled else "Apagado (bypass)",
-            text_color=primary if self.state.enabled else MUTED,
+            text="Activo" if self.eq_state.enabled else "Apagado (bypass)",
+            text_color=primary if self.eq_state.enabled else MUTED,
         )
         self.lock_label.configure(
             text="Sliders bloqueados" if locked else "Sliders desbloqueados",
             text_color=primary if locked else MUTED,
         )
         self.boost_value_label.configure(
-            text=format_db(self.state.boost_db),
-            text_color=primary if self.state.boost_db > 0 and not locked else MUTED,
+            text=format_db(self.eq_state.boost_db),
+            text_color=primary if self.eq_state.boost_db > 0 and not locked else MUTED,
         )
         for index, label in enumerate(self._band_value_labels):
-            value = self.state.bands[index]
+            value = self.eq_state.bands[index]
             label.configure(
                 text=format_db(value),
                 text_color=primary if value != 0 and not locked else MUTED,
@@ -643,33 +643,33 @@ class EqualizerPCApp(ctk.CTk):
     # --- Acciones de interfaz -------------------------------------------
 
     def _current_apo_dir(self) -> Path:
-        raw = self.apo_var.get().strip() if hasattr(self, "apo_var") else self.state.apo_dir
-        return Path(raw) if raw else core.resolve_apo_dir(self.state)
+        raw = self.apo_var.get().strip() if hasattr(self, "apo_var") else self.eq_state.apo_dir
+        return Path(raw) if raw else core.resolve_apo_dir(self.eq_state)
 
     def _on_enabled_toggle(self) -> None:
         if self._loading:
             return
-        self.state.enabled = bool(self.enabled_var.get())
+        self.eq_state.enabled = bool(self.enabled_var.get())
         self._refresh_values()
         self._schedule_write(immediate=True)
 
     def _on_band_change(self, index: int, value: float) -> None:
-        if self._loading or self.state.locked:
+        if self._loading or self.eq_state.locked:
             return
         db = max(core.MIN_DB, min(core.MAX_DB, int(round(float(value)))))
-        if self.state.bands[index] == db:
+        if self.eq_state.bands[index] == db:
             return
-        self.state.bands[index] = db
+        self.eq_state.bands[index] = db
         self._refresh_values()
         self._schedule_write()
 
     def _on_boost_change(self, value: float) -> None:
-        if self._loading or self.state.locked:
+        if self._loading or self.eq_state.locked:
             return
         db = max(0, min(core.MAX_BOOST_DB, int(round(float(value)))))
-        if self.state.boost_db == db:
+        if self.eq_state.boost_db == db:
             return
-        self.state.boost_db = db
+        self.eq_state.boost_db = db
         self._refresh_values()
         self._schedule_write()
 
@@ -683,13 +683,13 @@ class EqualizerPCApp(ctk.CTk):
             self._visible_desc.add(index)
 
     def toggle_lock(self) -> None:
-        self.state.locked = not self.state.locked
-        core.save_state(self.state)
+        self.eq_state.locked = not self.eq_state.locked
+        core.save_state(self.eq_state)
         self.apply_palette()
 
     def reset(self) -> None:
-        self.state.bands = [0] * core.BAND_COUNT
-        self.state.boost_db = 0
+        self.eq_state.bands = [0] * core.BAND_COUNT
+        self.eq_state.boost_db = 0
         was_loading = self._loading
         self._loading = True
         self.boost_slider.set(0)
@@ -700,10 +700,10 @@ class EqualizerPCApp(ctk.CTk):
         self._schedule_write(immediate=True)
 
     def randomize_palette(self) -> None:
-        self.state.palette_index = core.random_palette_index(self.state.palette_index)
-        self.state = self.state.normalized()
-        self.palette = core.palette_at(self.state.palette_index)
-        core.save_state(self.state)
+        self.eq_state.palette_index = core.random_palette_index(self.eq_state.palette_index)
+        self.eq_state = self.eq_state.normalized()
+        self.palette = core.palette_at(self.eq_state.palette_index)
+        core.save_state(self.eq_state)
         self.apply_palette()
 
     # --- APO -------------------------------------------------------------
@@ -713,9 +713,9 @@ class EqualizerPCApp(ctk.CTk):
         if not raw:
             raw = str(core.DEFAULT_APO_DIR)
             self.apo_var.set(raw)
-        self.state.apo_dir = raw
+        self.eq_state.apo_dir = raw
         try:
-            core.save_state(self.state)
+            core.save_state(self.eq_state)
         except OSError as exc:
             messagebox.showerror("Ecualizador PC", f"No se pudo guardar la configuración: {exc}")
         self._schedule_write(immediate=True)
@@ -788,7 +788,7 @@ class EqualizerPCApp(ctk.CTk):
 
     def _write_all(self) -> None:
         try:
-            core.save_state(self.state)
+            core.save_state(self.eq_state)
             state_error = None
         except OSError as exc:
             state_error = f"No se pudo guardar la configuración: {exc}"
@@ -799,7 +799,7 @@ class EqualizerPCApp(ctk.CTk):
             return
 
         try:
-            core.write_eq_config(self.state, path)
+            core.write_eq_config(self.eq_state, path)
             write_error = None
         except OSError as exc:
             write_error = f"No se pudo escribir {core.EQ_INCLUDE_FILE} en {path}: {exc}"
@@ -856,9 +856,9 @@ class EqualizerPCApp(ctk.CTk):
     def _on_tray_toggle(self) -> None:
         if self._loading:
             return
-        self.state.minimize_to_tray = bool(self.tray_var.get())
+        self.eq_state.minimize_to_tray = bool(self.tray_var.get())
         try:
-            core.save_state(self.state)
+            core.save_state(self.eq_state)
         except OSError:
             pass
 
@@ -874,9 +874,9 @@ class EqualizerPCApp(ctk.CTk):
                 "Ecualizador PC", f"No se pudo configurar el auto-inicio: {exc}"
             )
             return
-        self.state.autostart = enabled
+        self.eq_state.autostart = enabled
         try:
-            core.save_state(self.state)
+            core.save_state(self.eq_state)
         except OSError:
             pass
 
@@ -910,7 +910,7 @@ class EqualizerPCApp(ctk.CTk):
             pass
 
     def on_close(self) -> None:
-        if self.state.minimize_to_tray and self._tray is not None:
+        if self.eq_state.minimize_to_tray and self._tray is not None:
             self.withdraw()
             return
         self.quit_app()
@@ -926,10 +926,10 @@ class EqualizerPCApp(ctk.CTk):
                 pass
             self._write_job = None
         try:
-            core.save_state(self.state)
+            core.save_state(self.eq_state)
             path = self._current_apo_dir()
             if path.is_dir():
-                core.write_eq_config(self.state, path)
+                core.write_eq_config(self.eq_state, path)
         except Exception:
             pass
         if self._tray is not None:
